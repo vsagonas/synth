@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>V·SAG Synth · Make the machine sing</title>
+<meta name="description" content="A cyberpunk web synthesizer. Shape sound with waveforms, ADSR and filters, play presets, and learn music theory: what the 1st, 3rd and 5th are, and the difference between major and minor chords. Pick a note and the keyboard plays its third and fifth for you." />
+<meta name="theme-color" content="#05060a" />
+<link rel="canonical" href="https://synthesizer.v-sag.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="V·SAG Synth" />
+<meta property="og:title" content="V·SAG Synth · Make the machine sing" />
+<meta property="og:description" content="A cyberpunk web synthesizer that also teaches you chords: pick a note and it plays the third and fifth, and shows you why major sounds bright and minor sounds dark." />
+<meta property="og:url" content="https://synthesizer.v-sag.com/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="V·SAG Synth · Make the machine sing" />
+<meta name="twitter:description" content="Shape sound with waveforms, ADSR and filters, and learn what the 1st, 3rd and 5th are." />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "V·SAG Synth",
+  "url": "https://synthesizer.v-sag.com/",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Web",
+  "description": "A cyberpunk web synthesizer with waveform, ADSR and filter controls, presets, a playable keyboard, and a built-in chord teacher that demonstrates the 1st, 3rd and 5th and the difference between major and minor.",
+  "browserRequirements": "Requires JavaScript and the Web Audio API.",
+  "author": {
+    "@type": "Person",
+    "name": "Vasileios Nektarios Sagonas",
+    "alternateName": "V-Sag",
+    "url": "https://www.v-sag.com/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/synth.css?v=3" />
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+
+<div class="topbar">
+  <a class="bookbanner" href="https://books.v-sag.com/book.html?id=the-kid-and-the-machine">
+    <span class="bookbanner__tag">New book</span>
+    <span class="bookbanner__title">The Kid and the Machine</span>
+    <span class="bookbanner__note">read the opening →</span>
+  </a>
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="brand" href="/"><b>V·SAG</b><span>// SYNTH</span></a>
+      <input type="checkbox" id="navcb" class="navtoggle-cb" />
+      <nav class="nav__links">
+        <a href="https://www.v-sag.com/">Home</a>
+        <a href="https://www.v-sag.com/biography.html">Biography</a>
+        <a href="https://www.v-sag.com/portfolio.html">Portfolio</a>
+        <a class="pill" href="https://books.v-sag.com/">Books</a>
+        <a class="pill" href="https://music.v-sag.com/">Music</a>
+        <a class="pill" href="https://apps.v-sag.com/">Apps</a>
+        
+        
+        
+      </nav>
+      <label class="navtoggle" for="navcb" aria-label="Menu"><span></span><span></span><span></span></label>
+    </div>
+  </header>
+</div>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">// the sound lab</p>
+    <h1>MAKE THE MACHINE <em>SING</em>.</h1>
+    <p class="lead">A synthesizer is just electricity, shaped. Choose a <b>waveform</b>, carve its <b>envelope</b>,
+      bend it through a <b>filter</b> — then learn what notes actually do together. Pick any key and the machine will
+      build its <b>chord</b> for you, and tell you why it sounds bright or dark.</p>
+    <p class="warn" id="audioHint">▶ Click any key, button or preset to power up the audio engine.</p>
+  </section>
+
+  <!-- ============ OSCILLOSCOPE ============ -->
+  <section class="scopebar">
+    <canvas id="scope" width="1100" height="120"></canvas>
+    <div class="scope-tag">SIGNAL</div>
+  </section>
+
+  <!-- ============ KEYBOARD ============ -->
+  <section class="kbwrap">
+    <div class="kb-bar">
+      <div class="kb-left">
+        <button class="oct" id="octDown">◄ OCT</button>
+        <span class="oct-read" id="octRead">C3 – C5</span>
+        <button class="oct" id="octUp">OCT ►</button>
+        <label class="toggle"><input type="checkbox" id="showNames" checked /> <span>note names</span></label>
+      </div>
+      <div class="kb-hint">play with your mouse, touch, or the <b>A&nbsp;W&nbsp;S&nbsp;E&nbsp;D…</b> keys</div>
+    </div>
+    <div class="keyboard" id="keyboard"><!-- keys built by JS --></div>
+  </section>
+
+  <!-- ============ SYNTH CONTROLS ============ -->
+  <section class="rack">
+
+    <div class="module" id="m-osc">
+      <h2 class="mod-title">OSCILLATOR</h2>
+      <p class="mod-sub">The raw shape of the wave. Each shape has its own colour of sound.</p>
+      <div class="wave-grid" id="waveGrid">
+        <button class="wave" data-wave="sine"><svg viewBox="0 0 40 24"><path d="M2 12 Q 11 -2 20 12 T 38 12"/></svg><span>Sine</span></button>
+        <button class="wave" data-wave="triangle"><svg viewBox="0 0 40 24"><path d="M2 20 L 11 4 L 20 20 L 29 4 L 38 20"/></svg><span>Triangle</span></button>
+        <button class="wave on" data-wave="sawtooth"><svg viewBox="0 0 40 24"><path d="M2 20 L 12 4 L 12 20 L 22 4 L 22 20 L 32 4 L 32 20"/></svg><span>Saw</span></button>
+        <button class="wave" data-wave="square"><svg viewBox="0 0 40 24"><path d="M2 20 L2 4 L12 4 L12 20 L22 20 L22 4 L32 4 L32 20 L38 20"/></svg><span>Square</span></button>
+      </div>
+    </div>
+
+    <div class="module" id="m-adsr">
+      <h2 class="mod-title">ENVELOPE · ADSR</h2>
+      <p class="mod-sub">How a note swells and fades after you press the key.</p>
+      <label class="knob"><span>Attack <i id="vAttack">0.01s</i></span>
+        <input type="range" id="attack" min="0" max="2" step="0.005" value="0.01" /></label>
+      <label class="knob"><span>Decay <i id="vDecay">0.20s</i></span>
+        <input type="range" id="decay" min="0" max="2" step="0.005" value="0.20" /></label>
+      <label class="knob"><span>Sustain <i id="vSustain">0.70</i></span>
+        <input type="range" id="sustain" min="0" max="1" step="0.01" value="0.70" /></label>
+      <label class="knob"><span>Release <i id="vRelease">0.30s</i></span>
+        <input type="range" id="release" min="0" max="3" step="0.005" value="0.30" /></label>
+    </div>
+
+    <div class="module" id="m-filter">
+      <h2 class="mod-title">FILTER</h2>
+      <p class="mod-sub">Sculpts which frequencies pass. Resonance adds a vocal-like peak.</p>
+      <div class="seg" id="filterType">
+        <button data-ft="lowpass" class="on">Low&nbsp;pass</button>
+        <button data-ft="highpass">High&nbsp;pass</button>
+        <button data-ft="bandpass">Band&nbsp;pass</button>
+      </div>
+      <label class="knob"><span>Cutoff <i id="vCutoff">2600 Hz</i></span>
+        <input type="range" id="cutoff" min="80" max="8000" step="10" value="2600" /></label>
+      <label class="knob"><span>Resonance <i id="vQ">8.0</i></span>
+        <input type="range" id="q" min="0.1" max="22" step="0.1" value="8" /></label>
+      <label class="knob"><span>Space <i id="vSpace">0.18</i></span>
+        <input type="range" id="space" min="0" max="0.7" step="0.01" value="0.18" /></label>
+    </div>
+
+    <div class="module" id="m-master">
+      <h2 class="mod-title">PRESETS</h2>
+      <p class="mod-sub">Ready-made patches. Tap one, then play.</p>
+      <div class="presets" id="presets"><!-- filled by JS --></div>
+      <label class="knob vol"><span>Master volume <i id="vVol">0.80</i></span>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" /></label>
+    </div>
+
+  </section>
+
+  <!-- ============ THEORY / CHORD TEACHER ============ -->
+  <section class="theory">
+    <div class="theory-head">
+      <h2>THE CHORD MACHINE</h2>
+      <p>A chord is a few notes stacked together. The most common is the <b>triad</b>: the
+        <b class="c1">1st</b> (the note you pick), the <b class="c3">3rd</b>, and the <b class="c5">5th</b>.
+        Pick a note below — the machine plays its third and fifth and names them for you.</p>
+    </div>
+
+    <div class="theory-ctrl">
+      <div class="tc-row">
+        <label class="tc-field"><span>Root note</span>
+          <select id="rootSelect"></select></label>
+        <div class="seg quality" id="quality">
+          <button data-qual="major" class="on">Major</button>
+          <button data-qual="minor">Minor</button>
+        </div>
+      </div>
+      <div class="tc-row tc-actions">
+        <button class="btn btn--cyan" id="playChord">▶ Play chord</button>
+        <button class="btn" id="arpChord">▷ Arpeggiate 1·3·5</button>
+        <label class="toggle harm"><input type="checkbox" id="harmonize" /> <span>Auto-harmonize: every key I press plays its full chord</span></label>
+      </div>
+    </div>
+
+    <div class="readout" id="readout"><!-- filled by JS --></div>
+
+    <div class="lesson">
+      <div class="lcard">
+        <h3 class="c1">The 1st · the root</h3>
+        <p>The note you choose. It names the chord and is the ground everything else is measured from. In semitones it is <b>0</b> — itself.</p>
+      </div>
+      <div class="lcard">
+        <h3 class="c3">The 3rd · the mood</h3>
+        <p>Count up the keyboard, black keys included. A <b>major 3rd</b> is <b>4 semitones</b> up and sounds bright. A <b>minor 3rd</b> is <b>3 semitones</b> up and sounds dark. This single note is the <em>only</em> difference between major and minor.</p>
+      </div>
+      <div class="lcard">
+        <h3 class="c5">The 5th · the anchor</h3>
+        <p>A <b>perfect 5th</b> is <b>7 semitones</b> above the root. It is rock-solid and <b>identical in major and minor</b>, which is why the 3rd is what your ear listens for.</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="bookbridge">
+    <p class="eyebrow">From the books</p>
+    <h2 class="serif">Hear the book.</h2>
+    <p>The one note that flips major to minor is the whole idea of my book <em>The Fundamental</em>, a recovery told in seven chords. <em>The Architecture of Resolution</em> is the free companion: one pattern, from the seventh chord to gravity.</p>
+    <div class="bb-links"><a class="btn btn--cyan" href="https://books.v-sag.com/book.html?id=the-fundamental">The Fundamental →</a><a class="btn" href="https://books.v-sag.com/read.html?id=the-architecture-of-resolution">Read Architecture free →</a></div>
+  </section>
+
+  <footer class="foot">
+    <p>A sound toy by <a href="https://www.v-sag.com/">V·SAG</a>. Built with the browser's Web Audio API — every note is
+      generated live, nothing is recorded. Turn it up.</p>
+  </footer>
+
+</main>
+
+<script src="/synth.js?v=1"></script>
+</body>
+</html>
